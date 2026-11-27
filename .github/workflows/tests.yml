@@ -1,0 +1,48 @@
+name: tests
+on: [push, pull_request]
+
+jobs:
+  python:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            python: "3.10"
+          - os: ubuntu-24.04
+            python: "3.12"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: sudo apt-get update && sudo apt-get install -y libgl1 libglib2.0-0
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest -q
+
+  cpp:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: sudo apt-get update && sudo apt-get install -y libgl1 libglib2.0-0 g++ make curl unzip
+      - run: pip install -e .
+      - name: Cache ONNX Runtime
+        uses: actions/cache@v4
+        with:
+          path: cpp/third_party
+          key: onnxruntime-${{ runner.os }}-${{ hashFiles('cpp/Makefile') }}
+      - run: make -C cpp deps
+      - run: make -C cpp -j4 all
+      - name: Golden tests (C++ vs Python)
+        run: make -C cpp test PYTHON=python

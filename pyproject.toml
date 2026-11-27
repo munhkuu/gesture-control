@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gesture-control"
+version = "0.1.0"
+description = "Control a Linux laptop with webcam hand gestures: cursor, click, scroll, app switching. CPU only, works on Wayland."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Undarmaa Munkhtulkhuur" }]
+requires-python = ">=3.10"
+dependencies = [
+  "mediapipe>=0.10.14",
+  "opencv-python",
+  "numpy",
+  "scikit-learn",
+  "joblib",
+  "evdev-binary",
+  "tomli; python_version < '3.11'",
+]
+keywords = ["gesture-recognition", "hand-tracking", "mediapipe", "wayland", "accessibility"]
+classifiers = [
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Desktop Environment",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+gesture-control = "gesture_control.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/munhkuu/gesture-control"
+
+[tool.setuptools]
+packages = ["gesture_control"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 150
+target-version = "py310"
+extend-exclude = ["cpp", ".impeccable"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["E731", "E702", "E741", "B905"]  # lambdas, one-line statements, short names, zip strict

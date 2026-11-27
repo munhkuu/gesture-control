@@ -1,0 +1,34 @@
+# environments and caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.env
+.impeccable/
+
+# your own recordings and anything trained on them: never committed
+data/
+models/
+reports/
+logs/
+*.joblib
+*.gcm
+
+# downloaded models and libraries (gesture-control download-models, make -C cpp deps)
+*.task
+*.onnx
+*.nupkg
+cpp/models/
+cpp/third_party/
+
+# C++ build and generated golden data (make -C cpp test regenerates it)
+cpp/build/
+cpp/tests/golden/
+
+# renders
+*.mp4
+*.webm
+!docs/*.gif

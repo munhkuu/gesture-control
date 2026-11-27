@@ -1,0 +1,4 @@
+# Lets the person logged in at the screen create virtual input devices (/dev/uinput),
+# which gesture-control needs to move the mouse and press keys on Wayland.
+# Numbered below 73 so systemd's uaccess (seat-late) rule applies it.
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"

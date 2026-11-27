@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gesture Control Gestures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a reference card. Each gesture sits in a webcam "viewfinder" with tracking brackets, the action it fires underneath. */
+:root {
+  --bg: #f2f4f5;
+  --panel: #ffffff;
+  --frame: #e3e8ea;
+  --ink: #172024;
+  --muted: #5a666c;
+  --line: #d3dade;
+  --track: #0a6f62;      /* tracking-box teal, dark enough for 4.5:1 on the light chip */
+  --track-soft: #d6efe9;
+  --off: #b0391f;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111618; --panel: #182024; --frame: #1f292e; --ink: #e7eef0; --muted: #9aa8ae; --line: #2b363b;
+    --track: #3fd1b6; --track-soft: #173a35; --off: #f0805f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111618; --panel: #182024; --frame: #1f292e; --ink: #e7eef0; --muted: #9aa8ae; --line: #2b363b;
+  --track: #3fd1b6; --track-soft: #173a35; --off: #f0805f; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 1100px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: clamp(28px, 5vw, 56px) 64px; display: grid; gap: 36px; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.12; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.35rem; font-weight: 700; }
+h3 { font-size: 1.12rem; font-weight: 700; }
+p { margin: 0; max-width: 64ch; }
+.eyebrow { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--track); }
+header { display: grid; gap: 12px; }
+header p { color: var(--muted); }
+
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.vf { position: relative; aspect-ratio: 4 / 3; max-width: 100%; background: var(--frame); display: grid; place-items: center; overflow: hidden; }
+.vf .rec { position: absolute; top: 10px; left: 12px; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.vf .rec::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--off); }
+.vf .label { position: absolute; top: 10px; right: 12px; font-family: var(--mono); font-size: 0.7rem; color: var(--track); background: var(--track-soft); padding: 4px 9px; border-radius: 4px; }
+.box { position: relative; width: 46%; aspect-ratio: 1; display: grid; place-items: center; }
+.box::before, .box::after, .box i::before, .box i::after { content: ""; position: absolute; width: 18%; height: 18%; border-color: var(--track); border-style: solid; }
+.box::before { top: 0; left: 0; border-width: 3px 0 0 3px; }
+.box::after { top: 0; right: 0; border-width: 3px 3px 0 0; }
+.box i::before { bottom: 0; left: 0; border-width: 0 0 3px 3px; }
+.box i::after { bottom: 0; right: 0; border-width: 0 3px 3px 0; }
+.hand { font-size: clamp(3.6rem, 8vw, 4.6rem); line-height: 1; position: relative; z-index: 1; }
+
+.body { padding: 16px 18px 18px; display: grid; gap: 10px; align-content: start; flex: 1; }
+.action { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--track); }
+.card.off .action, .card.off .vf .label { color: var(--off); }
+.card.off .box::before, .card.off .box::after, .card.off .box i::before, .card.off .box i::after { border-color: var(--off); }
+.how { font-size: 0.95rem; }
+.rule { font-size: 0.85rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; }
+.rule b { color: var(--ink); font-weight: 600; font-family: var(--mono); font-size: 0.8rem; }
+
+.rules { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: clamp(18px, 3vw, 26px); display: grid; gap: 14px; }
+.rules ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.note { font-size: 0.88rem; color: var(--muted); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .m-move .hand { animation: move 3.2s ease-in-out infinite; }
+  .m-tap .hand { animation: tap 1.6s ease-in-out infinite; }
+  .m-scroll .hand { animation: scroll 2.2s ease-in-out infinite; }
+  .m-swipe .hand { animation: swipe 2.4s ease-in-out infinite; }
+  .m-hold .hand { animation: hold 2.4s ease-in-out infinite; }
+}
+@keyframes move { 0%,100% { transform: translate(-14px, 8px); } 33% { transform: translate(16px, -10px); } 66% { transform: translate(6px, 14px); } }
+@keyframes tap { 0%,60%,100% { transform: scale(1); } 30% { transform: scale(0.86); } }
+@keyframes scroll { 0%,100% { transform: translateY(14px); } 50% { transform: translateY(-14px); } }
+@keyframes swipe { 0%,100% { transform: translateX(-26px) rotate(-8deg); } 50% { transform: translateX(26px) rotate(8deg); } }
+@keyframes hold { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.06); opacity: 0.85; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>Six gestures to control your laptop</h1>
+    <p>Hold your hand 40–80 cm from the webcam. The tracker finds 21 points on your hand, a small trained model reads which gesture it is, and the laptop does the action. These are the proposed gestures; change any of them before we build.</p>
+  </header>
+
+  <div class="grid">
+    <article class="card m-move">
+      <div class="vf"><span class="rec">CAM</span><span class="label">pinch_move</span>
+        <div class="box"><i></i><span class="hand" role="img" aria-label="OK sign">👌</span></div></div>
+      <div class="body">
+        <div class="action">→ Move the mouse</div>
+        <h3>Pinch and move</h3>
+        <p class="how">Make an OK sign: thumb and index fingertips touching, the other three fingers up. Then move your hand. The cursor follows it, smoothed so it doesn't shake.</p>
+        <p class="rule"><b>Fires:</b> while the pinch is held</p>
+      </div>
+    </article>
+
+    <article class="card m-tap">
+      <div class="vf"><span class="rec">CAM</span><span class="label">pinch_tap</span>
+        <div class="box"><i></i><span class="hand" role="img" aria-label="OK sign tapping">👌</span></div></div>
+      <div class="body">
+        <div class="action">→ Click</div>
+        <h3>Quick pinch</h3>
+        <p class="how">Make the OK sign and let go fast, without moving your hand.</p>
+        <p class="rule"><b>Fires:</b> pinch released within 0.5 s</p>
+      </div>
+    </article>
+
+    <article class="card m-scroll">
+      <div class="vf"><span class="rec">CAM</span><span class="label">two_finger</span>
+        <div class="box"><i></i><span class="hand" role="img" aria-label="Two fingers raised">✌️</span></div></div>
+      <div class="body">
+        <div class="action">→ Scroll</div>
+        <h3>Two fingers up or down</h3>
+        <p class="how">Raise your index and middle fingers and move your hand up or down. The farther you move, the faster it scrolls.</p>
+        <p class="rule"><b>Fires:</b> while two fingers are up and moving</p>
+      </div>
+    </article>
+
+    <article class="card m-swipe">
+      <div class="vf"><span class="rec">CAM</span><span class="label">swipe_lr</span>
+        <div class="box"><i></i><span class="hand" role="img" aria-label="Hand swiping sideways">👋</span></div></div>
+      <div class="body">
+        <div class="action">→ Switch app / next slide</div>
+        <h3>Swipe left or right</h3>
+        <p class="how">Flat hand, quick sideways move across about a fifth of the camera's view. Right goes to the next app or slide, left goes back.</p>
+        <p class="rule"><b>Fires:</b> once per swipe, then waits 0.6 s</p>
+      </div>
+    </article>
+
+    <article class="card m-hold">
+      <div class="vf"><span class="rec">CAM</span><span class="label">open_palm</span>
+        <div class="box"><i></i><span class="hand" role="img" aria-label="Open palm">🖐️</span></div></div>
+      <div class="body">
+        <div class="action">→ Pause / play</div>
+        <h3>Open palm</h3>
+        <p class="how">Show your open palm to the camera and hold it still, like saying "stop". Works on YouTube, Spotify and most video players.</p>
+        <p class="rule"><b>Fires:</b> after holding 0.5 s</p>
+      </div>
+    </article>
+
+    <article class="card off m-hold">
+      <div class="vf"><span class="rec">CAM</span><span class="label">fist</span>
+        <div class="box"><i></i><span class="hand" role="img" aria-label="Closed fist">✊</span></div></div>
+      <div class="body">
+        <div class="action">→ Off / on switch</div>
+        <h3>Fist</h3>
+        <p class="how">Hold a fist to turn gesture control off, so normal hand movements near the camera do nothing. Hold a fist again to turn it back on.</p>
+        <p class="rule"><b>Fires:</b> after holding 1 s</p>
+      </div>
+    </article>
+  </div>
+
+  <section class="rules">
+    <h2>Rules that stop it from misfiring</h2>
+    <ul>
+      <li><b>Pinch needs the other fingers up.</b> A relaxed hand rests the thumb on the index finger, and a fist does too. In the first real recordings, 105 of 150 relaxed-hand frames looked like a pinch. With the OK-sign rule it's 4 of 150.</li>
+      <li><b>Hold before it fires.</b> A gesture has to stay the same for several frames in a row, so a hand passing by doesn't trigger anything.</li>
+      <li><b>One hand at a time.</b> If two hands are in view, it tracks only one of them.</li>
+      <li><b>Lost hand means stop.</b> If the hand leaves the frame mid-pinch, the mouse button is released.</li>
+      <li><b>Light from the front.</b> A window behind you makes the hand hard to see.</li>
+    </ul>
+    <p class="note">Hand pictures are emoji drawings. The real version shows a live webcam view with the 21 tracked points drawn on your hand.</p>
+  </section>
+</div>
+</body>
+</html>

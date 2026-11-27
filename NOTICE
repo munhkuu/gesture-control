@@ -1,0 +1,41 @@
+gesture-control
+Copyright (c) 2026 Undarmaa Munkhtulkhuur. Licensed under the MIT License (see LICENSE).
+
+This repository contains no third-party models, libraries, datasets or fonts. The files below
+are downloaded on your machine by `gesture-control download-models`, `make -C cpp deps` or
+`pip install`, each from its original source, under its own license.
+
+Models (downloaded by `gesture-control download-models`, SHA-256 checked)
+--------------------------------------------------------------------------
+MediaPipe Hand Landmarker (hand_landmarker.task, float16, version 1)
+  Copyright Google LLC. Apache License 2.0.
+  https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker
+  https://github.com/google-ai-edge/mediapipe
+
+opencv_zoo: palm_detection_mediapipe_2023feb.onnx and handpose_estimation_mediapipe_2023feb.onnx
+  ONNX conversions of MediaPipe's palm detection and hand landmark models, by the OpenCV team.
+  Apache License 2.0.
+  https://github.com/opencv/opencv_zoo
+  https://huggingface.co/opencv/palm_detection_mediapipe
+  https://huggingface.co/opencv/handpose_estimation_mediapipe
+
+Libraries
+---------
+ONNX Runtime 1.20.1 (C++ live program; fetched by `make -C cpp deps` from NuGet)
+  Copyright Microsoft Corporation. MIT License. Its own third-party notices are unpacked to
+  cpp/third_party/onnxruntime/ThirdPartyNotices.txt.
+  https://github.com/microsoft/onnxruntime
+
+MediaPipe (Python package)            Apache License 2.0   https://github.com/google-ai-edge/mediapipe
+OpenCV (opencv-python, Python only)   Apache License 2.0   https://github.com/opencv/opencv-python
+python-evdev (evdev-binary)           BSD 3-Clause         https://github.com/gvalkov/python-evdev
+scikit-learn                          BSD 3-Clause         https://scikit-learn.org
+NumPy                                 BSD 3-Clause         https://numpy.org
+joblib                                BSD 3-Clause         https://joblib.readthedocs.io
+
+The C++ live program reads the camera through V4L2 directly and does not use OpenCV.
+
+Docs
+----
+docs/gestures.html loads the Space Grotesk, Inter and JetBrains Mono fonts from Google Fonts
+(SIL Open Font License 1.1) when opened; the fonts are not included in this repository.

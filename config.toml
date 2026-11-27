@@ -1,0 +1,34 @@
+# Gesture control settings. Change a number, restart, done.
+
+[settings]
+hold_frames = 4          # frames a gesture must stay the same before it counts (30 fps: 4 = ~0.13 s)
+tap_max_s = 0.5         # a pinch shorter than this, without moving, is a click
+move_start = 0.025       # how far the palm must move during a pinch before the cursor follows (bigger = easier to click)
+cursor_gain = 2200       # cursor speed
+cursor_accel = 1.5       # extra speed for fast hand moves
+scroll_gain = 60         # scroll speed
+scroll_invert = false
+palm_hold_s = 0.5        # hold the open palm this long to pause/play
+fist_hold_s = 1.0        # hold a fist this long to turn gesture control on/off
+swipe_dist = 0.18        # how far a swipe must travel (fraction of the camera's width)
+min_confidence = 1.0     # trained model: below this it counts as "no gesture" (1.0 = all 5 neighbours agree)
+require_rules_agree = true   # only act when the trained model and the rules agree: far fewer accidental actions
+
+# What each gesture does. Keys: a key name, or keys joined with "+".
+# Names: playpause, nextsong, previoussong, volumeup, volumedown, mute, left, right, up, down,
+# space, enter, esc, tab, a-z, f1-f12, and modifiers ctrl, alt, shift, super.
+
+[profiles.default]
+swipe_right = "alt+tab"
+swipe_left = "alt+shift+tab"
+open_palm = "playpause"
+
+[profiles.slides]          # run with --profile slides
+swipe_right = "right"
+swipe_left = "left"
+open_palm = "b"            # black screen in most slide apps
+
+[profiles.music]           # run with --profile music
+swipe_right = "nextsong"
+swipe_left = "previoussong"
+open_palm = "playpause"
