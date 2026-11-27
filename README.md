@@ -3,8 +3,6 @@
 **Control a Linux laptop with hand gestures in front of the webcam: move the mouse, click, scroll,
 switch apps and pause videos. CPU only, offline, and it works on Wayland.**
 
-<p align="center"><img src="docs/demo.gif" width="720" alt="The cursor following an OK-sign hand gesture, with the camera view and tracked hand points in a small window"><br><sub>A real session: the small window is the camera with the 21 tracked hand points.</sub></p>
-
 ## Why this exists
 
 Most webcam gesture demos stop at drawing dots on a hand. The hard parts are the ones that make it

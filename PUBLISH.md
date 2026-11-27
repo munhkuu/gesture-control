@@ -2,13 +2,8 @@
 
 Checked 2026-11-27: `munhkuu/gesture-control` is free (`gh repo view` says it doesn't exist).
 
-**Before you push:** record the demo GIF (the README already points at `docs/demo.gif`):
-
-1. `gesture-control run --small-preview` and drag the small camera window to a corner.
-2. Press Ctrl+Shift+Alt+R (GNOME's screen recorder), do ~15 s of gestures: move the cursor,
-   click something, scroll a page, open palm on a video. Press Ctrl+Shift+Alt+R again.
-3. `tools/make_demo_gif.sh ~/Videos/Screencasts/<file>.webm 0 12` writes `docs/demo.gif`.
-4. `git add docs/demo.gif && git commit -m "README: add demo GIF"`
+Optional later: a demo GIF (`gesture-control run --small-preview` + GNOME recorder Ctrl+Shift+Alt+R, then
+`tools/make_demo_gif.sh <file>.webm`) and an `<img src="docs/demo.gif">` line at the top of README.md.
 
 **Description** (under 350 characters):
 
